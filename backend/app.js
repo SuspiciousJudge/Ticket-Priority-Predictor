@@ -9,6 +9,8 @@ const errorHandler = require('./middleware/errorHandler');
 const dbReady = require('./middleware/dbReady');
 const auditLogger = require('./middleware/audit');
 const { generalApiLimiter } = require('./middleware/rateLimiters');
+const correlationId = require('./middleware/correlationId');
+const apiVersion = require('./middleware/apiVersion');
 
 const authRoutes = require('./routes/auth');
 const ticketRoutes = require('./routes/tickets');
@@ -17,6 +19,10 @@ const userRoutes = require('./routes/users');
 const uploadRoutes = require('./routes/upload');
 const aiRoutes = require('./routes/ai');
 const i18nRoutes = require('./routes/i18n');
+const metricsRoutes = require('./routes/metrics');
+const gitWebhookRoutes = require('./routes/gitWebhook');
+const pingsRoutes = require('./routes/pings');
+const peerReviewRoutes = require('./routes/peerReview');
 
 function assertRequiredEnv() {
   const required = ['JWT_SECRET'];
@@ -78,6 +84,11 @@ app.use(compression());
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
+// Stamp every request with a correlation ID for distributed tracing
+app.use(correlationId);
+// Add API-Version header + Deprecation/Sunset on deprecated routes
+app.use('/api', apiVersion);
+
 app.get('/', (req, res) => {
   res.json({ service: 'ticket-priority-backend', status: 'ok', health: '/api/health' });
 });
@@ -115,6 +126,10 @@ app.use('/api/users', userRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/i18n', i18nRoutes);
+app.use('/api/metrics', metricsRoutes);
+app.use('/api/webhooks/git', gitWebhookRoutes);
+app.use('/api/pings', pingsRoutes);
+app.use('/api/peer-review', peerReviewRoutes);
 app.use(errorHandler);
 
 module.exports = { app, allowedOrigins, corsOptions };

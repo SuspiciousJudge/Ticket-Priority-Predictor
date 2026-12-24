@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { User, Bell, Cog, Link2, Palette, Save, Camera, Eye, EyeOff, Key, Mail, MessageSquare, Smartphone, Slack, Globe, Shield, Clock } from 'lucide-react';
@@ -116,7 +116,7 @@ export default function Settings() {
                     <nav className="space-y-1">
                         {tabs.map(tab => (
                             <button key={tab.id} onClick={() => setActiveTab(tab.id)}
-                                className={cn('flex items-center space-x-3 w-full px-4 py-3 rounded-xl text-left transition-all', activeTab === tab.id ? 'bg-gradient-primary text-white shadow-colored-primary' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-dark-border')}>
+                                className={cn('flex items-center space-x-3 w-full px-4 py-3 rounded-xl text-left transition-all', activeTab === tab.id ? 'bg-indigo-600 text-white ' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-dark-border')}>
                                 <tab.icon className="w-5 h-5" />
                                 <span className="text-sm font-medium">{tab.label}</span>
                             </button>
@@ -133,7 +133,7 @@ export default function Settings() {
                                     <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-6">Profile Settings</h2>
                                     <div className="flex items-center space-x-6 mb-8">
                                         <div className="relative">
-                                            <div className="w-20 h-20 bg-gradient-primary rounded-full flex items-center justify-center text-white font-bold text-2xl">
+                                            <div className="w-20 h-20 bg-indigo-600 rounded-full flex items-center justify-center text-white font-bold text-2xl">
                                                 {profileForm.avatar || (profileForm.name ? profileForm.name[0]?.toUpperCase() : 'U')}
                                             </div>
                                             <button className="absolute -bottom-1 -right-1 w-8 h-8 bg-white dark:bg-dark-surface border border-gray-200 dark:border-dark-border rounded-full flex items-center justify-center shadow-md hover:shadow-lg transition-shadow">
@@ -161,7 +161,7 @@ export default function Settings() {
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
                                         <div className="relative">
                                             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Current Password</label>
-                                            <input type={showPassword ? 'text' : 'password'} placeholder="••••••••"
+                                            <input type={showPassword ? 'text' : 'password'} placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
                                                 className="w-full px-4 py-2.5 border border-gray-300 dark:border-dark-border rounded-xl bg-white dark:bg-dark-bg text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none" />
                                             <button onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-9 text-gray-400 hover:text-gray-600">
                                                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -169,7 +169,7 @@ export default function Settings() {
                                         </div>
                                         <div>
                                             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">New Password</label>
-                                            <input type="password" placeholder="••••••••"
+                                            <input type="password" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
                                                 className="w-full px-4 py-2.5 border border-gray-300 dark:border-dark-border rounded-xl bg-white dark:bg-dark-bg text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none" />
                                         </div>
                                     </div>
@@ -320,9 +320,9 @@ export default function Settings() {
                                     <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-6">Integrations</h2>
                                     <div className="space-y-4">
                                         {[
-                                            { name: 'Slack', description: 'Get ticket notifications in your Slack channels', icon: '💬', connected: uiSettings.integrations.slack, key: 'slack' },
-                                            { name: 'Email', description: 'Forward ticket updates to email', icon: '📧', connected: uiSettings.integrations.email, key: 'email' },
-                                            { name: 'API Access', description: 'Generate and manage API keys', icon: '🔑', connected: uiSettings.integrations.apiKeyGenerated, key: 'apiKeyGenerated' },
+                                            { name: 'Slack', description: 'Get ticket notifications in your Slack channels', icon: 'ðŸ’¬', connected: uiSettings.integrations.slack, key: 'slack' },
+                                            { name: 'Email', description: 'Forward ticket updates to email', icon: 'ðŸ“§', connected: uiSettings.integrations.email, key: 'email' },
+                                            { name: 'API Access', description: 'Generate and manage API keys', icon: 'ðŸ”‘', connected: uiSettings.integrations.apiKeyGenerated, key: 'apiKeyGenerated' },
                                         ].map(integration => (
                                             <div key={integration.key} className="flex items-center justify-between p-5 bg-gray-50 dark:bg-dark-border/30 rounded-xl border border-gray-200 dark:border-dark-border">
                                                 <div className="flex items-center space-x-4">

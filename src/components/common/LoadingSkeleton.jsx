@@ -1,4 +1,4 @@
-import { cn } from '../../lib/utils';
+﻿import { cn } from '../../lib/utils';
 
 export default function LoadingSkeleton({ className = '', variant = 'text', count = 1 }) {
     const variants = {
@@ -31,7 +31,7 @@ export default function LoadingSkeleton({ className = '', variant = 'text', coun
 
 export function SkeletonCard() {
     return (
-        <div className="bg-white dark:bg-dark-surface rounded-xl p-6 shadow-soft">
+        <div className="bg-white dark:bg-dark-surface rounded-xl p-6 ">
             <LoadingSkeleton variant="title" className="mb-4" />
             <LoadingSkeleton variant="text" className="mb-2" />
             <LoadingSkeleton variant="text" className="w-2/3" />

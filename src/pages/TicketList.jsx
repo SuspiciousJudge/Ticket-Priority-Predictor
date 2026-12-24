@@ -1,7 +1,7 @@
-import { useState, useMemo, useEffect } from 'react';
+﻿import { useState, useMemo, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Search, Filter, LayoutGrid, List, Plus, Columns3, ChevronLeft, ChevronRight, Download, Trash2, RefreshCw, CheckSquare, Square, X } from 'lucide-react';
+import { Search, Filter, LayoutGrid, List, Plus, Columns3, ChevronLeft, ChevronRight, Download, Trash2, RefreshCw, CheckSquare, Square, X, Clock } from 'lucide-react';
 import Card from '../components/common/Card';
 import Badge from '../components/common/Badge';
 import Button from '../components/common/Button';
@@ -11,6 +11,23 @@ import { ticketsAPI, usersAPI } from '../services/api';
 import { formatRelativeTime, cn } from '../lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
+
+function orphanStyle(ticket) {
+  if (ticket.status === 'Resolved' || ticket.status === 'Closed') return {};
+  const lastTouched = new Date(ticket.updatedAt || ticket.createdAt);
+  const daysSince = (Date.now() - lastTouched.getTime()) / (1000 * 60 * 60 * 24);
+  if (daysSince < 3) return {};
+  const factor = Math.min(1, (daysSince - 3) / 14);
+  const sat = Math.round((1 - factor * 0.7) * 100);
+  const sepia = Math.round(factor * 30);
+  return { filter: `saturate(${sat}%) sepia(${sepia}%)`, opacity: 1 - factor * 0.15 };
+}
+
+function getOrphanDays(ticket) {
+  if (ticket.status === 'Resolved' || ticket.status === 'Closed') return 0;
+  const lastTouched = new Date(ticket.updatedAt || ticket.createdAt);
+  return Math.floor((Date.now() - lastTouched.getTime()) / (1000 * 60 * 60 * 24));
+}
 
 const ITEMS_PER_PAGE = 12;
 
@@ -301,7 +318,7 @@ export default function TicketList() {
                                         const tId = ticket._id || ticket.ticketId || ticket.id;
                                         return (
                                         <motion.div key={tId} whileHover={{ y: -2 }} onClick={() => navigate(`/tickets/${tId}`)}
-                                            className="bg-white dark:bg-dark-surface rounded-lg p-4 shadow-soft hover:shadow-medium transition-all cursor-pointer border border-gray-200 dark:border-dark-border">
+                                            className="bg-white dark:bg-dark-surface rounded-lg p-4  hover: transition-all cursor-pointer border border-gray-200 dark:border-dark-border">
                                             <div className="flex items-start justify-between mb-2">
                                                 <span className="text-xs text-gray-500">#{tId?.substring(0, 8)}</span>
                                                 <Badge type="priority" value={ticket.priority}>{ticket.priority}</Badge>
@@ -309,7 +326,7 @@ export default function TicketList() {
                                             <h4 className="text-sm font-medium text-gray-900 dark:text-white mb-3 line-clamp-2">{ticket.title}</h4>
                                             <div className="flex items-center justify-between">
                                                 {ticket.assignee ? (
-                                                    <div className="w-6 h-6 bg-gradient-primary rounded-full flex items-center justify-center text-white text-[10px] font-bold">
+                                                    <div className="w-6 h-6 bg-indigo-600 rounded-full flex items-center justify-center text-white text-[10px] font-bold">
                                                         {ticket.assignee.name?.substring(0, 2).toUpperCase()}
                                                     </div>
                                                 ) : (
@@ -328,39 +345,46 @@ export default function TicketList() {
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                             {tickets.map((ticket, index) => {
                                 const tId = ticket._id || ticket.ticketId || ticket.id;
+                                const idleDays = getOrphanDays(ticket);
+                                const aging = orphanStyle(ticket);
                                 return (
-                                <motion.div key={tId} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: index * 0.04 }}>
+                                <motion.div key={tId} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, delay: index * 0.04 }} style={aging}>
                                     <Card clickable onClick={() => navigate(`/tickets/${tId}`)} className={cn('p-5 h-full flex flex-col relative group', selectedTickets.includes(tId) && 'border-primary-500 ring-2 ring-primary-100 dark:ring-primary-900/30')}>
                                         <button onClick={(e) => { e.stopPropagation(); toggleTicketSelection(tId); }}
                                             className="absolute top-3 left-3 opacity-0 group-hover:opacity-100 transition-opacity">
                                             {selectedTickets.includes(tId) ? <CheckSquare className="w-5 h-5 text-primary-600" /> : <Square className="w-5 h-5 text-gray-400" />}
                                         </button>
                                         <div className="flex items-start justify-between mb-3">
-                                            <span className="text-sm font-medium text-gray-500 dark:text-gray-400">#{tId?.substring(0, 8)}</span>
+                                            <span className="text-xs font-mono text-gray-400 dark:text-gray-500 tracking-tight">#{tId?.substring(0, 8)}</span>
                                             <Badge type="priority" value={ticket.priority}>{ticket.priority}</Badge>
                                         </div>
-                                        <button type="button" onClick={(e) => { e.stopPropagation(); toggleTicketSelection(tId); }} className="text-left mb-2">
-                                            <h3 className="text-lg font-semibold text-gray-900 dark:text-white line-clamp-2">{ticket.title}</h3>
-                                        </button>
-                                        <p className="text-sm text-gray-600 dark:text-gray-400 mb-4 line-clamp-2 flex-1">{ticket.description}</p>
-                                        <div className="flex items-center justify-between pt-3 border-t border-gray-200 dark:border-dark-border">
-                                            <div className="flex items-center space-x-2">
+                                        <h3 className="text-sm font-semibold text-gray-900 dark:text-white line-clamp-2 mb-1 leading-snug">{ticket.title}</h3>
+                                        <p className="text-xs text-gray-500 dark:text-gray-400 mb-4 line-clamp-2 flex-1 leading-relaxed">{ticket.description}</p>
+                                        <div className="flex items-center justify-between pt-3 border-t border-gray-100 dark:border-dark-border">
+                                            <div className="flex items-center gap-2">
                                                 {ticket.assignee ? (
                                                     <>
-                                                        <div className="w-7 h-7 bg-gradient-primary rounded-full flex items-center justify-center text-white text-xs font-semibold">
+                                                        <div className="w-6 h-6 rounded-full bg-gray-200 dark:bg-dark-border flex items-center justify-center text-gray-700 dark:text-gray-300 text-xs font-semibold shrink-0">
                                                             {ticket.assignee.name.substring(0, 2).toUpperCase()}
                                                         </div>
-                                                        <span className="text-sm text-gray-600 dark:text-gray-400">{ticket.assignee.name}</span>
+                                                        <span className="text-xs text-gray-600 dark:text-gray-400 truncate max-w-[80px]">{ticket.assignee.name}</span>
                                                     </>
-                                                ) : <span className="text-sm text-gray-500">Unassigned</span>}
+                                                ) : <span className="text-xs text-gray-400 italic">Unassigned</span>}
                                             </div>
                                             <Badge type="status" value={ticket.status}>{ticket.status}</Badge>
                                         </div>
-                                        <div className="mt-3 flex items-center justify-between text-xs text-gray-500">
-                                            <span>{formatRelativeTime(ticket.createdAt)}</span>
+                                        <div className="mt-2.5 flex items-center justify-between text-xs text-gray-400">
+                                            <span className="flex items-center gap-1">
+                                                {idleDays >= 3 && <Clock className="w-3 h-3 text-amber-400" />}
+                                                {idleDays >= 3 ? (
+                                                    <span className="text-amber-500 font-medium">{idleDays}d idle</span>
+                                                ) : (
+                                                    <span>{formatRelativeTime(ticket.createdAt)}</span>
+                                                )}
+                                            </span>
                                             {ticket.slaDeadline && (
-                                                <span className={cn("font-medium px-2 py-0.5 rounded", new Date(ticket.slaDeadline) < new Date() ? "bg-danger-100 text-danger-700" : "bg-gray-100 dark:bg-dark-border text-gray-700 dark:text-gray-300")}>
-                                                    SLA: {new Date(ticket.slaDeadline).toLocaleDateString()}
+                                                <span className={cn("font-medium px-1.5 py-0.5 rounded text-xs", new Date(ticket.slaDeadline) < new Date() ? "bg-danger-100 text-danger-700" : "bg-gray-100 dark:bg-dark-border text-gray-500 dark:text-gray-400")}>
+                                                    SLA {new Date(ticket.slaDeadline).toLocaleDateString()}
                                                 </span>
                                             )}
                                         </div>
@@ -404,7 +428,7 @@ export default function TicketList() {
                                             <td className="py-3 px-4">
                                                 {ticket.assignee ? (
                                                     <div className="flex items-center space-x-2">
-                                                        <div className="w-7 h-7 bg-gradient-primary rounded-full flex items-center justify-center text-white text-xs font-semibold">
+                                                        <div className="w-7 h-7 bg-indigo-600 rounded-full flex items-center justify-center text-white text-xs font-semibold">
                                                             {ticket.assignee.name.substring(0, 2).toUpperCase()}
                                                         </div>
                                                         <span className="text-sm text-gray-700 dark:text-gray-300">{ticket.assignee.name}</span>
@@ -442,7 +466,7 @@ function Pagination({ currentPage, totalPages, onPageChange }) {
             {start > 1 && <><button onClick={() => onPageChange(1)} className="w-10 h-10 rounded-lg text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-dark-border transition-colors">1</button><span className="text-gray-400">...</span></>}
             {pages.map(p => (
                 <button key={p} onClick={() => onPageChange(p)}
-                    className={cn('w-10 h-10 rounded-lg text-sm font-medium transition-all', p === currentPage ? 'bg-gradient-primary text-white shadow-colored-primary' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-dark-border')}>
+                    className={cn('w-10 h-10 rounded-lg text-sm font-medium transition-all', p === currentPage ? 'bg-indigo-600 text-white ' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-dark-border')}>
                     {p}
                 </button>
             ))}

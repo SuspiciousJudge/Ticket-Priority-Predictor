@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+﻿import { useState, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -89,7 +89,7 @@ export default function CreateTicket() {
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['tickets'] });
             queryClient.invalidateQueries({ queryKey: ['stats'] });
-            toast.success('🎉 Ticket created successfully!', { duration: 4000, style: { fontWeight: 600 } });
+            toast.success('ðŸŽ‰ Ticket created successfully!', { duration: 4000, style: { fontWeight: 600 } });
             navigate('/tickets');
         },
         onError: (err) => {
@@ -100,7 +100,7 @@ export default function CreateTicket() {
 
     const submitting = createTicketMutation.isPending;
 
-    // AI prediction as user types — calls real backend
+    // AI prediction as user types â€” calls real backend
     useEffect(() => {
         if (watchTitle?.length > 10 || watchDescription?.length > 20) {
             const timer = setTimeout(async () => {
@@ -396,7 +396,7 @@ export default function CreateTicket() {
                                             initial={{ width: 0 }}
                                             animate={{ width: `${aiPrediction.confidence}%` }}
                                             transition={{ duration: 0.8, ease: 'easeOut' }}
-                                            className="h-full bg-gradient-primary rounded-full"
+                                            className="h-full bg-indigo-600 rounded-full"
                                         />
                                     </div>
                                 </div>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -9,6 +9,8 @@ import { Download, TrendingUp, TrendingDown, Ticket, CheckCircle, Clock, AlertTr
 import Card from '../components/common/Card';
 import Button from '../components/common/Button';
 import Badge from '../components/common/Badge';
+import SLOMetricsPanel from '../components/dashboard/SLOMetricsPanel';
+import TicketHeatmap from '../components/ticket/TicketHeatmap';
 import { useStore } from '../store/useStore';
 import { ticketsAPI } from '../services/api';
 import { cn } from '../lib/utils';
@@ -219,7 +221,7 @@ export default function Analytics() {
             <div className="flex items-center justify-between flex-wrap gap-4">
                 <div>
                     <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">Analytics</h1>
-                    <p className="text-gray-600 dark:text-gray-400">{currentTeam ? `${currentTeam.name} team` : 'All teams'} — Insights and metrics</p>
+                    <p className="text-gray-600 dark:text-gray-400">{currentTeam ? `${currentTeam.name} team` : 'All teams'} â€” Insights and metrics</p>
                     {isError && (
                         <p className="text-xs text-amber-600 mt-1">Stats API is temporarily unavailable. Showing live fallback from ticket list.</p>
                     )}
@@ -241,10 +243,10 @@ export default function Analytics() {
             {/* Summary Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 {[
-                    { label: 'Total Tickets', value: totalTickets, icon: Ticket, trend: '+12%', up: true, gradient: 'bg-gradient-primary' },
-                    { label: 'Resolved', value: resolvedTickets, icon: CheckCircle, trend: '+24%', up: true, gradient: 'bg-gradient-success' },
-                    { label: 'Resolution Rate', value: `${resolutionRate}%`, icon: TrendingUp, trend: '+5%', up: true, gradient: 'bg-gradient-secondary' },
-                    { label: 'Avg Resolution Time', value: `${Math.round(stats?.avgResolution || 0)}h`, icon: Clock, trend: '-3%', up: true, gradient: 'bg-gradient-warning' },
+                    { label: 'Total Tickets', value: totalTickets, icon: Ticket, trend: '+12%', up: true, gradient: 'bg-indigo-600' },
+                    { label: 'Resolved', value: resolvedTickets, icon: CheckCircle, trend: '+24%', up: true, gradient: 'bg-emerald-600' },
+                    { label: 'Resolution Rate', value: `${resolutionRate}%`, icon: TrendingUp, trend: '+5%', up: true, gradient: 'bg-sky-600' },
+                    { label: 'Avg Resolution Time', value: `${Math.round(stats?.avgResolution || 0)}h`, icon: Clock, trend: '-3%', up: true, gradient: 'bg-amber-500' },
                 ].map((stat, i) => (
                     <motion.div key={stat.label} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }}>
                         <Card className="p-5">
@@ -266,6 +268,9 @@ export default function Analytics() {
                     </motion.div>
                 ))}
             </div>
+
+            {/* SLO Metrics Panel â€” error budget, compliance, throughput */}
+            <SLOMetricsPanel days={dateRange === '7d' ? 7 : dateRange === '90d' ? 90 : 30} />
 
             {/* SLA Risk + Override Audit */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -419,10 +424,13 @@ export default function Analytics() {
                 </Card>
             </div>
 
-            {/* Heatmap */}
+            {/* Heatmap â€” when does your team create and resolve tickets? */}
             <Card className="p-6">
-                <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-6">Peak Hours Heatmap</h3>
-                <HeatmapChart data={heatmapData} />
+                <div className="mb-5">
+                    <h3 className="text-base font-semibold text-gray-900 dark:text-white">When Do Tickets Come In?</h3>
+                    <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">Volume by hour Ã— day of week â€” click a cell to filter</p>
+                </div>
+                <TicketHeatmap tickets={ticketsResponse?.tickets || []} />
             </Card>
 
             {/* Funnel Chart */}
@@ -448,7 +456,7 @@ export default function Analytics() {
                                             <span className="text-gray-500">Load {a.weightedLoad} | Open {a.openCount}</span>
                                         </div>
                                         <div className="h-2 rounded-full bg-gray-200 dark:bg-dark-border overflow-hidden">
-                                            <div className="h-full bg-gradient-danger" style={{ width: `${intensity}%` }} />
+                                            <div className="h-full bg-red-600" style={{ width: `${intensity}%` }} />
                                         </div>
                                     </div>
                                 );

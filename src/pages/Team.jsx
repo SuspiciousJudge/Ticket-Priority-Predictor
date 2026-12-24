@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+﻿import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -233,7 +233,7 @@ export default function Team() {
                                     <Card clickable onClick={() => {
                                         const { setCurrentTeam } = useStore.getState();
                                         setCurrentTeam({ id: tid, name: t.name, color: t.color, initials: (t.name || '').substring(0,2).toUpperCase() });
-                                    }} className="p-6 hover:shadow-strong transition-all">
+                                    }} className="p-6  transition-all">
                                         <div className="flex items-center space-x-4 mb-4">
                                             <div className="w-12 h-12 rounded-xl flex items-center justify-center text-white font-bold text-lg" style={{ backgroundColor: t.color || '#667eea' }}>
                                                 {t.initials || (t.name || '').substring(0,2).toUpperCase()}
@@ -264,7 +264,7 @@ export default function Team() {
                     </div>
                     <div>
                         <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-1">{team.name} Management</h1>
-                        <p className="text-gray-600 dark:text-gray-400">{teamMembers.length} members · {teamTickets.length} active tickets</p>
+                        <p className="text-gray-600 dark:text-gray-400">{teamMembers.length} members Â· {teamTickets.length} active tickets</p>
                     </div>
                 </div>
             </div>
@@ -291,9 +291,9 @@ export default function Team() {
                         <div className="space-y-6">
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                 {[
-                                    { label: 'Total Members', value: teamMembers.length, icon: Shield, gradient: 'bg-gradient-primary' },
-                                    { label: 'Resolved Tickets', value: totalResolved, icon: CheckCircle, gradient: 'bg-gradient-success' },
-                                    { label: 'Avg Satisfaction', value: `${avgSatisfaction}/5`, icon: Star, gradient: 'bg-gradient-warning' },
+                                    { label: 'Total Members', value: teamMembers.length, icon: Shield, gradient: 'bg-indigo-600' },
+                                    { label: 'Resolved Tickets', value: totalResolved, icon: CheckCircle, gradient: 'bg-emerald-600' },
+                                    { label: 'Avg Satisfaction', value: `${avgSatisfaction}/5`, icon: Star, gradient: 'bg-amber-500' },
                                 ].map((stat, i) => (
                                     <motion.div key={stat.label} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }}>
                                         <Card className="p-5">
@@ -349,11 +349,11 @@ export default function Team() {
                                     const wk = userWorkload.find(w => w.name === u.name.split(' ')[0]) || { current: 0, resolved: 0 };
                                     return (
                                         <motion.div key={u._id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.08 }}>
-                                            <Card className="p-6 hover:shadow-strong transition-all group">
+                                            <Card className="p-6  transition-all group">
                                                 <div className="flex items-start justify-between mb-4">
                                                     <div className="flex items-center space-x-3">
                                                         <div className="relative">
-                                                            <div className="w-14 h-14 bg-gradient-primary rounded-full flex items-center justify-center text-white font-bold text-lg">
+                                                            <div className="w-14 h-14 bg-indigo-600 rounded-full flex items-center justify-center text-white font-bold text-lg">
                                                                 {u.avatar || u.name.split(' ').map(n=>n[0]).join('').substring(0,2).toUpperCase()}
                                                             </div>
                                                         </div>

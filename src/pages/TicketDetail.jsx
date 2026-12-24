@@ -1,14 +1,20 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Edit, Trash2, Clock, Calendar, User, Send, Save, X, Loader2, MessageSquare, AlertTriangle, Sparkles, Siren, FileWarning, Bot } from 'lucide-react';
+import { ArrowLeft, Edit, Trash2, Clock, Calendar, User, Send, Save, X, Loader2, MessageSquare, AlertTriangle, GitBranch, Search, Layers, Sparkles, Bot, Siren, FileWarning } from 'lucide-react';
 import Card from '../components/common/Card';
 import Badge from '../components/common/Badge';
 import Button from '../components/common/Button';
 import Modal from '../components/common/Modal';
 import LoadingSkeleton from '../components/common/LoadingSkeleton';
-import { ticketsAPI, aiAPI } from '../services/api';
+import EmotionalArc from '../components/ticket/EmotionalArc';
+import GitBridgePanel from '../components/ticket/GitBridgePanel';
+import ArchaeologyPanel from '../components/ticket/ArchaeologyPanel';
+import SlaDominoPanel from '../components/ticket/SlaDominoPanel';
+import TimeboxControl from '../components/ticket/TimeboxControl';
+import PingButton from '../components/ticket/PingButton';
+import { ticketsAPI, aiAPI, peerReviewAPI } from '../services/api';
 import { formatDate, formatRelativeTime, cn } from '../lib/utils';
 import toast from 'react-hot-toast';
 import ContributionBar from '../components/common/ContributionBar';
@@ -22,6 +28,69 @@ const toolMap = [
 
 const priorities = ['Critical', 'High', 'Medium', 'Low'];
 const statuses = ['Open', 'In Progress', 'Resolved', 'Closed'];
+
+function PeerReviewGate({ ticket, ticketId }) {
+    const qc = useQueryClient();
+    const review = ticket?.peerReview;
+
+    const requestMutation = useMutation({
+        mutationFn: () => peerReviewAPI.request(ticketId),
+        onSuccess: () => qc.invalidateQueries(['ticket', ticketId]),
+    });
+
+    const verdictColors = { yes: 'text-green-600', partially: 'text-amber-500', no: 'text-red-500' };
+
+    if (!['Resolved', 'Closed'].includes(ticket?.status) && (!review || review.status === 'none')) {
+        return (
+            <Card className="p-5">
+                <div className="flex items-center justify-between">
+                    <div>
+                        <p className="text-sm font-semibold text-gray-900 dark:text-white">Peer Review Gate</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Request a random teammate to verify this resolution before closing.</p>
+                    </div>
+                    <button
+                        onClick={() => requestMutation.mutate()}
+                        disabled={requestMutation.isPending}
+                        className="px-4 py-1.5 rounded-lg bg-gray-100 dark:bg-dark-border text-gray-700 dark:text-gray-300 text-sm font-medium hover:bg-gray-200 dark:hover:bg-gray-700 disabled:opacity-50 transition-colors"
+                    >
+                        {requestMutation.isPending ? 'Requestingâ€¦' : 'Request Review'}
+                    </button>
+                </div>
+            </Card>
+        );
+    }
+
+    if (review?.status === 'pending') {
+        return (
+            <Card className="p-5">
+                <p className="text-sm font-semibold text-gray-900 dark:text-white mb-1">Peer Review Pending</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400">Awaiting review from <span className="font-medium text-gray-700 dark:text-gray-300">{review.reviewedBy?.name || 'a teammate'}</span>.</p>
+            </Card>
+        );
+    }
+
+    if (review?.status === 'reviewed') {
+        return (
+            <Card className="p-5">
+                <div className="flex items-start gap-3">
+                    <div className="flex-1">
+                        <p className="text-sm font-semibold text-gray-900 dark:text-white mb-0.5">Peer Review Complete</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                            Reviewed by <span className="font-medium text-gray-700 dark:text-gray-300">{review.reviewedBy?.name}</span>
+                            {review.reviewedAt && ` Â· ${new Date(review.reviewedAt).toLocaleDateString()}`}
+                        </p>
+                        {review.note && <p className="text-xs text-gray-600 dark:text-gray-400 mt-2 italic">"{review.note}"</p>}
+                    </div>
+                    <span className={`text-sm font-bold uppercase tracking-wide ${verdictColors[review.verdict] || 'text-gray-500'}`}>
+                        {review.verdict === 'yes' ? 'âœ“ Approved' : review.verdict === 'partially' ? '~ Partial' : 'âœ— Rejected'}
+                    </span>
+                </div>
+            </Card>
+        );
+    }
+
+    return null;
+}
 
 export default function TicketDetail() {
     const { id } = useParams();
@@ -266,11 +335,12 @@ export default function TicketDetail() {
                         <>
                             <Button variant="ghost" icon={X} onClick={() => setEditing(false)}>Cancel</Button>
                             <Button icon={updateMutation.isPending ? undefined : Save} loading={updateMutation.isPending} onClick={handleSaveEdit}>
-                                {updateMutation.isPending ? 'Saving...' : 'Save'}
+                                {updateMutation.isPending ? 'Savingâ€¦' : 'Save'}
                             </Button>
                         </>
                     ) : (
                         <>
+                            <PingButton ticketId={ticket._id} />
                             <Button variant="outline" icon={Edit} onClick={handleStartEdit}>Edit</Button>
                             <Button variant="danger" icon={Trash2} onClick={() => setDeleteModalOpen(true)}>Delete</Button>
                         </>
@@ -283,7 +353,9 @@ export default function TicketDetail() {
                 <div className="lg:col-span-2 space-y-6">
                     <Card className="p-6">
                         <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">{ticket.title}</h2>
-                        <p className="text-gray-700 dark:text-gray-300 mb-6 whitespace-pre-wrap">{ticket.description}</p>
+                        <p className="text-gray-700 dark:text-gray-300 mb-4 whitespace-pre-wrap">{ticket.description}</p>
+                        {/* Customer emotional arc */}
+                        <EmotionalArc comments={ticket.comments || []} description={ticket.description} />
                         <div className="grid grid-cols-2 gap-4 pt-6 border-t border-gray-200 dark:border-dark-border">
                             <div>
                                 <label className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-1 block">Category</label>
@@ -374,6 +446,21 @@ export default function TicketDetail() {
                         )}
                     </Card>
 
+                    {/* Git Bridge â€” linked commits + CI status */}
+                    <GitBridgePanel ticket={ticket} />
+
+                    {/* Ticket Archaeology â€” longitudinal history */}
+                    <ArchaeologyPanel ticketId={ticket._id} />
+
+                    {/* SLA Domino â€” predictive capacity impact */}
+                    <SlaDominoPanel ticketId={ticket._id} />
+
+                    {/* Time-boxing control */}
+                    <TimeboxControl ticket={ticket} ticketId={ticket._id} />
+
+                    {/* Peer Review gate */}
+                    <PeerReviewGate ticket={ticket} ticketId={ticket._id} />
+
                     {/* Comments Section */}
                     <Card className="p-6">
                         <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center space-x-2">
@@ -386,7 +473,7 @@ export default function TicketDetail() {
                                 {ticket.comments.map((comment, i) => (
                                     <motion.div key={comment._id || i} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
                                         className="flex space-x-3 p-4 bg-gray-50 dark:bg-dark-border/30 rounded-xl">
-                                        <div className="w-8 h-8 bg-gradient-secondary rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
+                                        <div className="w-8 h-8 bg-sky-600 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
                                             {comment.author?.name ? comment.author.name[0].toUpperCase() : 'U'}
                                         </div>
                                         <div className="flex-1 min-w-0">
@@ -525,7 +612,7 @@ export default function TicketDetail() {
                     <Card className="p-6">
                         <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">Details</h3>
                         <div className="space-y-4">
-                            {/* Priority — editable */}
+                            {/* Priority â€” editable */}
                             <div>
                                 <label className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2 block">Priority</label>
                                 {editing ? (
@@ -548,7 +635,7 @@ export default function TicketDetail() {
                                 )}
                             </div>
 
-                            {/* Status — editable */}
+                            {/* Status â€” editable */}
                             <div>
                                 <label className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2 block">Status</label>
                                 {editing ? (
@@ -565,7 +652,7 @@ export default function TicketDetail() {
                             <div>
                                 <label className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2 block">Assignee</label>
                                 <div className="flex items-center space-x-3">
-                                    <div className="w-10 h-10 bg-gradient-primary rounded-full flex items-center justify-center text-white font-semibold">
+                                    <div className="w-10 h-10 bg-indigo-600 rounded-full flex items-center justify-center text-white font-semibold">
                                         {assigneeInitials}
                                     </div>
                                     <div>
@@ -579,7 +666,7 @@ export default function TicketDetail() {
                             <div>
                                 <label className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2 block">Reporter</label>
                                 <div className="flex items-center space-x-3">
-                                    <div className="w-10 h-10 bg-gradient-secondary rounded-full flex items-center justify-center text-white font-semibold">
+                                    <div className="w-10 h-10 bg-sky-600 rounded-full flex items-center justify-center text-white font-semibold">
                                         {reporterInitials}
                                     </div>
                                     <div>
@@ -626,7 +713,7 @@ export default function TicketDetail() {
                                     <label className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2 block">Priority Confidence</label>
                                     <div className="flex items-center space-x-2">
                                         <div className="flex-1 h-2 bg-gray-200 dark:bg-dark-border rounded-full overflow-hidden">
-                                            <div className="h-full bg-gradient-success rounded-full transition-all" style={{ width: `${ticket.aiPredictions.confidence || 0}%` }} />
+                                            <div className="h-full bg-emerald-600 rounded-full transition-all" style={{ width: `${ticket.aiPredictions.confidence || 0}%` }} />
                                         </div>
                                         <span className="text-sm font-bold text-primary-600">{ticket.aiPredictions.confidence || 0}%</span>
                                     </div>

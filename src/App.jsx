@@ -31,7 +31,7 @@ import ResetPassword from './pages/ResetPassword';
 import Landing from './pages/Landing';
 import Toast from './components/common/Toast';
 import ProtectedRoute from './components/auth/ProtectedRoute';
-import ErrorOverlay from './components/common/ErrorOverlay';
+import ErrorOverlay, { ErrorBoundary } from './components/common/ErrorOverlay';
 import { getStoredToken } from './services/api';
 import { useParams } from 'react-router-dom';
 
@@ -56,6 +56,7 @@ function TicketDetailRoute() {
 
 function App() {
   return (
+    <ErrorBoundary>
     <BrowserRouter>
       <ErrorOverlay />
       <Toast />
@@ -112,6 +113,7 @@ function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
+    </ErrorBoundary>
   );
 }
 

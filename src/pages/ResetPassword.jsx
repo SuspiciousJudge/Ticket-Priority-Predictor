@@ -46,7 +46,7 @@ export default function ResetPassword() {
                 <motion.div
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    className="w-full max-w-md bg-white dark:bg-dark-surface rounded-2xl shadow-strong p-8 text-center"
+                    className="w-full max-w-md bg-white dark:bg-dark-surface rounded-2xl  p-8 text-center"
                 >
                     <div className="w-16 h-16 bg-success-100 rounded-full flex items-center justify-center mx-auto mb-6">
                         <CheckCircle className="w-8 h-8 text-success-600" />
@@ -71,7 +71,7 @@ export default function ResetPassword() {
     if (!token) {
         return (
             <div className="min-h-screen flex items-center justify-center p-8 bg-gradient-to-br from-primary-50 via-purple-50 to-secondary-50 dark:from-dark-bg dark:to-dark-surface">
-                <div className="w-full max-w-md bg-white dark:bg-dark-surface rounded-2xl shadow-strong p-8 text-center">
+                <div className="w-full max-w-md bg-white dark:bg-dark-surface rounded-2xl  p-8 text-center">
                     <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
                         Invalid Reset Link
                     </h2>
@@ -94,11 +94,11 @@ export default function ResetPassword() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5 }}
-                className="w-full max-w-md bg-white dark:bg-dark-surface rounded-2xl shadow-strong p-8"
+                className="w-full max-w-md bg-white dark:bg-dark-surface rounded-2xl  p-8"
             >
                 
                 <div className="flex items-center space-x-2 mb-8">
-                    <div className="w-10 h-10 bg-gradient-primary rounded-lg flex items-center justify-center">
+                    <div className="w-10 h-10 bg-indigo-600 rounded-lg flex items-center justify-center">
                         <span className="text-white font-bold text-lg">TP</span>
                     </div>
                     <span className="font-bold text-2xl text-gray-900 dark:text-white">

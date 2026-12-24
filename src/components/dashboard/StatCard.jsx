@@ -1,88 +1,47 @@
-﻿import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
-import { TrendingUp, TrendingDown } from 'lucide-react';
-import Card from '../common/Card';
+﻿import { TrendingUp, TrendingDown } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
-export default function StatCard({
-    title,
-    value,
-    icon: Icon,
-    gradient,
-    trend,
-    trendValue,
-    delay = 0
-}) {
-    const [count, setCount] = useState(0);
-    const targetValue = typeof value === 'string' ? parseInt(value) : value;
-    useEffect(() => {
-        if (isNaN(targetValue)) {
-            setCount(value);
-            return;
-        }
+const ICON_COLORS = {
+    'bg-indigo-600':  'text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/20',
+    'bg-emerald-600':  'text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20',
+    'bg-amber-500':  'text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20',
+    'bg-red-600':   'text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20',
+    'bg-sky-600':'text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-900/20',
+};
 
-        const duration = 1000;
-        const steps = 60;
-        const stepValue = targetValue / steps;
-        let currentStep = 0;
-
-        const timer = setInterval(() => {
-            currentStep++;
-            setCount(Math.min(Math.floor(stepValue * currentStep), targetValue));
-
-            if (currentStep >= steps) {
-                clearInterval(timer);
-            }
-        }, duration / steps);
-
-        return () => clearInterval(timer);
-    }, [targetValue, value]);
+export default function StatCard({ title, value, icon: Icon, gradient, trend, trendValue }) {
+    const iconStyle = ICON_COLORS[gradient] || 'text-gray-500 bg-gray-100 dark:bg-gray-800';
+    const isPositive = trend === 'up';
 
     return (
-        <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay }}
-        >
-            <Card className="p-6 hover:scale-105 cursor-pointer">
-                <div className="flex items-center justify-between">
-                    <div className="flex-1">
-                        <p className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">
-                            {title}
-                        </p>
-                        <h3 className="text-3xl font-bold text-gray-900 dark:text-white mb-2 animate-count-up">
-                            {typeof count === 'number' && !isNaN(count) ? count.toLocaleString() : count}
-                        </h3>
-
-                        {trend && (
-                            <div className="flex items-center space-x-1">
-                                {trend === 'up' ? (
-                                    <TrendingUp className="w-4 h-4 text-success-600" />
-                                ) : (
-                                    <TrendingDown className="w-4 h-4 text-danger-600" />
-                                )}
-                                <span className={cn(
-                                    'text-sm font-medium',
-                                    trend === 'up' ? 'text-success-600' : 'text-danger-600'
-                                )}>
-                                    {trendValue}
-                                </span>
-                                <span className="text-xs text-gray-500">vs last week</span>
-                            </div>
-                        )}
-                    </div>
-
-                    <div className={cn(
-                        'w-14 h-14 rounded-xl flex items-center justify-center',
-                        gradient
-                    )}>
-                        <Icon className="w-7 h-7 text-white" />
-                    </div>
+        <div className="rounded-lg bg-white dark:bg-dark-surface border border-gray-200 dark:border-dark-border p-5">
+            <div className="flex items-start justify-between">
+                <div className="min-w-0 flex-1">
+                    <p className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">
+                        {title}
+                    </p>
+                    <p className="text-2xl font-semibold text-gray-900 dark:text-white tabular-nums">
+                        {typeof value === 'number' ? value.toLocaleString() : value}
+                    </p>
+                    {trend && trendValue && (
+                        <div className="flex items-center gap-1 mt-2">
+                            {isPositive
+                                ? <TrendingUp className="w-3.5 h-3.5 text-emerald-500" />
+                                : <TrendingDown className="w-3.5 h-3.5 text-red-500" />
+                            }
+                            <span className={cn('text-xs font-medium', isPositive ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400')}>
+                                {trendValue}
+                            </span>
+                            <span className="text-xs text-gray-400">vs last period</span>
+                        </div>
+                    )}
                 </div>
-
-                
-                <div className={cn('h-1 mt-4 rounded-full', gradient)} />
-            </Card>
-        </motion.div>
+                {Icon && (
+                    <div className={cn('w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ml-3', iconStyle)}>
+                        <Icon className="w-4.5 h-4.5" />
+                    </div>
+                )}
+            </div>
+        </div>
     );
 }

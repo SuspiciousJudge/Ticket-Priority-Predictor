@@ -1,4 +1,4 @@
-import { Inbox, AlertTriangle, Clock, CheckCircle } from 'lucide-react';
+﻿import { Inbox, AlertTriangle, Clock, CheckCircle } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import StatCard from '../components/dashboard/StatCard';
@@ -61,7 +61,7 @@ export default function Dashboard() {
                     Dashboard
                 </h1>
                 <p className="text-gray-600 dark:text-gray-400">
-                    {currentTeam ? `${currentTeam.name} team` : 'All teams'} — Here's what's happening with your tickets today.
+                    {currentTeam ? `${currentTeam.name} team` : 'All teams'} â€” Here's what's happening with your tickets today.
                 </p>
                 {!seenWalkthrough && (
                     <div className="mt-4 rounded-2xl border border-primary-200 bg-primary-50 dark:border-primary-700 dark:bg-primary-900/10 p-4">
@@ -89,7 +89,7 @@ export default function Dashboard() {
             {isLoading ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                     {[0, 1, 2, 3].map(i => (
-                        <div key={i} className="bg-white dark:bg-dark-surface rounded-xl p-6 shadow-soft">
+                        <div key={i} className="bg-white dark:bg-dark-surface rounded-xl p-6 ">
                             <LoadingSkeleton variant="text" className="mb-3" />
                             <LoadingSkeleton variant="title" className="mb-2" />
                             <LoadingSkeleton variant="text" className="w-1/2" />
@@ -104,14 +104,14 @@ export default function Dashboard() {
                 </div>
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                    <StatCard title="Total Tickets" value={totalTickets} icon={Inbox} gradient="bg-gradient-primary" trend="up" trendValue="12%" delay={0} />
-                    <StatCard title="Critical Priority" value={criticalTickets} icon={AlertTriangle} gradient="bg-gradient-danger" trend="down" trendValue="8%" delay={0.1} />
-                    <StatCard title="Resolved Today" value={resolvedToday} icon={CheckCircle} gradient="bg-gradient-success" trend="up" trendValue="24%" delay={0.2} />
-                    <StatCard title="Avg Response Time" value={avgResponseTime} icon={Clock} gradient="bg-gradient-secondary" trend="down" trendValue="15%" delay={0.3} />
+                    <StatCard title="Total Tickets" value={totalTickets} icon={Inbox} gradient="bg-indigo-600" trend="up" trendValue="12%" delay={0} />
+                    <StatCard title="Critical Priority" value={criticalTickets} icon={AlertTriangle} gradient="bg-red-600" trend="down" trendValue="8%" delay={0.1} />
+                    <StatCard title="Resolved Today" value={resolvedToday} icon={CheckCircle} gradient="bg-emerald-600" trend="up" trendValue="24%" delay={0.2} />
+                    <StatCard title="Avg Response Time" value={avgResponseTime} icon={Clock} gradient="bg-sky-600" trend="down" trendValue="15%" delay={0.3} />
                 </div>
             )}
 
-            {/* Quick Actions — always visible */}
+            {/* Quick Actions â€” always visible */}
             <QuickActions />
 
             {/* Trending Carousel */}
@@ -131,7 +131,7 @@ export default function Dashboard() {
                                         <div className="flex items-start justify-between gap-3">
                                             <div>
                                                 <p className="text-sm font-semibold text-gray-900 dark:text-white">{ticket.title}</p>
-                                                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{ticket.category || 'Uncategorized'} · {ticket.status}</p>
+                                                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{ticket.category || 'Uncategorized'} Â· {ticket.status}</p>
                                             </div>
                                             <Badge type="priority" value={ticket.priority}>{ticket.priority}</Badge>
                                         </div>

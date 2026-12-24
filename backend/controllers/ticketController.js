@@ -406,6 +406,15 @@ exports.update = async (req, res, next) => {
     const ticket = await Ticket.findOne({ _id: req.params.id, ...buildTicketScope(req.user) });
     if (!ticket) return res.status(404).json({ success: false, message: 'Ticket not found' });
 
+    // Optimistic Concurrency Control — reject stale updates
+    if (req.body.__v !== undefined && Number(req.body.__v) !== ticket.schemaVersion) {
+      return res.status(409).json({
+        success: false,
+        message: 'Conflict: this ticket was modified by someone else. Reload and try again.',
+        currentVersion: ticket.schemaVersion,
+      });
+    }
+
     const prevPriority = ticket.priority;
     const prevStatus = ticket.status;
 
@@ -464,6 +473,9 @@ exports.update = async (req, res, next) => {
       title: ticket.title,
       description: ticket.description,
     });
+
+    // Increment version for next OCC check
+    ticket.schemaVersion = (ticket.schemaVersion || 0) + 1;
 
     await ticket.save();
 

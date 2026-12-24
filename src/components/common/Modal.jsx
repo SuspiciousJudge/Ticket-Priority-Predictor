@@ -60,7 +60,7 @@ export default function Modal({
                             exit={{ opacity: 0, scale: 0.95, y: 20 }}
                             transition={{ duration: 0.2 }}
                             className={cn(
-                                'bg-white dark:bg-dark-surface rounded-2xl shadow-strong w-full overflow-hidden',
+                                'bg-white dark:bg-dark-surface rounded-2xl  w-full overflow-hidden',
                                 sizes[size]
                             )}
                             onClick={(e) => e.stopPropagation()}

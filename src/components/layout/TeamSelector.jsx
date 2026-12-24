@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+﻿import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronDown, Search, Check, Plus, Settings2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -18,7 +18,7 @@ export default function TeamSelector({ onCreateTeam }) {
         retry: false,
     });
     
-    // Extract the actual teams array — API returns { data: { success, data: [...] } }
+    // Extract the actual teams array â€” API returns { data: { success, data: [...] } }
     const teams = teamsRes?.data?.data || [];
 
     const [isOpen, setIsOpen] = useState(false);
@@ -118,7 +118,7 @@ export default function TeamSelector({ onCreateTeam }) {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: -8, scale: 0.96 }}
                         transition={{ duration: 0.15 }}
-                        className="absolute left-0 top-12 w-72 bg-white dark:bg-dark-surface border border-gray-200 dark:border-dark-border rounded-xl shadow-strong z-50 overflow-hidden"
+                        className="absolute left-0 top-12 w-72 bg-white dark:bg-dark-surface border border-gray-200 dark:border-dark-border rounded-xl  z-50 overflow-hidden"
                     >
                         {/* Search */}
                         <div className="p-2 border-b border-gray-100 dark:border-dark-border">

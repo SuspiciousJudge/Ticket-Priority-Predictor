@@ -74,9 +74,9 @@ export default {
           low: '#22c55e',
         },
         dark: {
-          bg: '#0f172a',
-          surface: '#1e293b',
-          border: '#334155',
+          bg: '#111827',
+          surface: '#1f2937',
+          border: '#374151',
         }
       },
       fontFamily: {

@@ -46,7 +46,10 @@ const ModelFeedbackSchema = new mongoose.Schema({
 }, { _id: false });
 
 const TicketSchema = new mongoose.Schema({
-  ticketId: { type: String, unique: true },
+  ticketId:       { type: String, unique: true },
+  // Optimistic Concurrency Control — client must echo this value on updates.
+  // Server rejects with 409 if version doesn't match (concurrent edit detected).
+  schemaVersion:  { type: Number, default: 0 },
   title: { type: String, required: true },
   description: { type: String, required: true },
   priority: { type: String, enum: ['Critical', 'High', 'Medium', 'Low'], default: 'Medium' },
@@ -73,6 +76,44 @@ const TicketSchema = new mongoose.Schema({
   statusHistory: [StatusHistorySchema],
   modelFeedback: [ModelFeedbackSchema],
   reopenCount: { type: Number, default: 0 },
+
+  // Git Bridge — links commits/branches to this ticket
+  linkedBranch: { type: String },
+  commitHistory: [{
+    sha:       { type: String },
+    message:   { type: String },
+    author:    { type: String },
+    timestamp: { type: Date },
+    ciStatus:  { type: String, enum: ['passing', 'failing', 'pending', 'unknown'], default: 'unknown' },
+    url:       { type: String },
+    _id: false,
+  }],
+  regressionFingerprint: {
+    detectedAt:    { type: Date },
+    commitSha:     { type: String },
+    commitMessage: { type: String },
+    commitAuthor:  { type: String },
+    matchedKeywords: [String],
+    confidence:    { type: Number },
+  },
+
+  // Peer Review gate — quality check before close
+  peerReview: {
+    status:     { type: String, enum: ['pending', 'approved', 'rejected', 'skipped'], default: 'skipped' },
+    reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    reviewedAt: { type: Date },
+    verdict:    { type: String, enum: ['yes', 'partially', 'no'] },
+    note:       { type: String },
+  },
+
+  // Time-boxing — agent self-imposes a resolution timer
+  timeBox: {
+    startedAt:   { type: Date },
+    durationMin: { type: Number },
+    expiresAt:   { type: Date },
+    agentId:     { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    expired:     { type: Boolean, default: false },
+  },
 }, { timestamps: true });
 
 // Indexes for query performance

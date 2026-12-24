@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+﻿import { useNavigate } from 'react-router-dom';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay, Navigation, Pagination } from 'swiper/modules';
 import 'swiper/css';
@@ -35,7 +35,7 @@ export default function TrendingCarousel() {
         return (
             <Card className="p-6">
                 <div className="flex items-center space-x-2 mb-6">
-                    <div className="w-8 h-8 bg-gradient-primary rounded-lg flex items-center justify-center">
+                    <div className="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
                         <TrendingUp className="w-4 h-4 text-white" />
                     </div>
                     <h3 className="text-lg font-bold text-gray-900 dark:text-white">
@@ -53,7 +53,7 @@ export default function TrendingCarousel() {
         <Card className="p-6">
             <div className="flex items-center justify-between mb-6">
                 <div className="flex items-center space-x-2">
-                    <div className="w-8 h-8 bg-gradient-primary rounded-lg flex items-center justify-center">
+                    <div className="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
                         <TrendingUp className="w-4 h-4 text-white" />
                     </div>
                     <h3 className="text-lg font-bold text-gray-900 dark:text-white">
@@ -85,7 +85,7 @@ export default function TrendingCarousel() {
                     <SwiperSlide key={ticketKey}>
                         <div
                             onClick={() => navigate(`/tickets/${ticketKey}`)}
-                            className="relative mx-2 bg-gradient-to-br from-gray-50 to-white dark:from-dark-border/50 dark:to-dark-surface border border-gray-200 dark:border-dark-border rounded-xl p-5 cursor-pointer hover:shadow-medium transition-all duration-300 hover:-translate-y-1 group"
+                            className="relative mx-2 bg-gradient-to-br from-gray-50 to-white dark:from-dark-border/50 dark:to-dark-surface border border-gray-200 dark:border-dark-border rounded-xl p-5 cursor-pointer hover: transition-all duration-300 hover:-translate-y-1 group"
                         >
                             <div className="absolute top-0 left-0 right-0 h-1 rounded-t-xl" style={{
                                 background: ticket.priority === 'Critical' ? '#dc2626' : '#ea580c'
@@ -102,7 +102,7 @@ export default function TrendingCarousel() {
 
                             <div className="flex items-center justify-between mt-4 pt-3 border-t border-gray-100 dark:border-dark-border/50">
                                 <div className="flex items-center space-x-2">
-                                    <div className="w-6 h-6 bg-gradient-primary rounded-full flex items-center justify-center text-white text-[10px] font-bold">
+                                    <div className="w-6 h-6 bg-indigo-600 rounded-full flex items-center justify-center text-white text-[10px] font-bold">
                                         {(ticket.assignee?.name || ticket.reporter?.name || 'S').substring(0, 2).toUpperCase()}
                                     </div>
                                     <span className="text-xs text-gray-600 dark:text-gray-400">

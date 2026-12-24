@@ -1,4 +1,4 @@
-import { MessageCircle, User, CheckCircle, AlertCircle, Edit } from 'lucide-react';
+﻿import { MessageCircle, User, CheckCircle, AlertCircle, Edit } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
 import Card from '../common/Card';
@@ -80,7 +80,7 @@ export default function ActivityTimeline() {
 
                             <div className="flex-1 min-w-0">
                                 <div className="flex items-center space-x-2 mb-1">
-                                    <div className="w-7 h-7 bg-gradient-primary rounded-full flex items-center justify-center text-white text-xs font-semibold">
+                                    <div className="w-7 h-7 bg-indigo-600 rounded-full flex items-center justify-center text-white text-xs font-semibold">
                                         {activity.user.avatar}
                                     </div>
                                     <span className="text-sm font-medium text-gray-900 dark:text-white">

@@ -70,6 +70,24 @@ export const ticketsAPI = {
   submitFeedback: (id, feedback) => api.put(`/tickets/${id}`, { predictionFeedback: feedback }),
   exportCsv: () => api.get('/tickets/export-csv', { responseType: 'blob' }),
   exportExecutiveSnapshot: () => api.get('/tickets/executive-snapshot', { responseType: 'blob' }),
+  getArchaeology: (id) => api.get(`/tickets/${id}/archaeology`),
+  getSlaDomino: (id, extraHours = 2) => api.get(`/tickets/${id}/sla-domino`, { params: { extraHours } }),
+  setTimebox: (id, durationMin) => api.patch(`/tickets/${id}/timebox`, { durationMin }),
+  cancelTimebox: (id) => api.patch(`/tickets/${id}/timebox`, { action: 'cancel' }),
+};
+
+export const pingsAPI = {
+  send: (data) => api.post('/pings', data),
+  getMy: () => api.get('/pings/my'),
+  getForTicket: (ticketId) => api.get(`/pings/ticket/${ticketId}`),
+  acknowledge: (id) => api.patch(`/pings/${id}/acknowledge`),
+  reply: (id, reply) => api.patch(`/pings/${id}/reply`, { reply }),
+};
+
+export const peerReviewAPI = {
+  request: (ticketId) => api.post(`/peer-review/request/${ticketId}`),
+  submit: (ticketId, verdict, note) => api.patch(`/peer-review/${ticketId}/submit`, { verdict, note }),
+  getPending: () => api.get('/peer-review/pending'),
 };
 
 export const teamsAPI = {
@@ -107,6 +125,12 @@ export const aiAPI = {
     api.post('/ai/draft-reply', { ticketTitle, ticketDescription, tone, length }),
   modelHealth: () => api.get('/ai/model-health'),
   explain: (title, description, customerTier = '') => api.post('/ai/explain', { title, description, customerTier }),
+  circuitStatus: () => api.get('/ai/circuit-status'),
+};
+
+export const metricsAPI = {
+  getSlo: (params) => api.get('/metrics/slo', { params }),
+  getAuditSummary: () => api.get('/metrics/audit-summary'),
 };
 
 export default api;

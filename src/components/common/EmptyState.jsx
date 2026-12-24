@@ -1,4 +1,4 @@
-import { AlertCircle, CheckCircle2, Info, AlertTriangle } from 'lucide-react';
+﻿import { AlertCircle, CheckCircle2, Info, AlertTriangle } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 export default function EmptyState({
@@ -44,7 +44,7 @@ export default function EmptyState({
             {action && actionLabel && (
                 <button
                     onClick={action}
-                    className="px-6 py-2.5 bg-gradient-primary text-white rounded-lg font-medium hover:shadow-colored-primary transition-all"
+                    className="px-6 py-2.5 bg-indigo-600 text-white rounded-lg font-medium  transition-all"
                 >
                     {actionLabel}
                 </button>

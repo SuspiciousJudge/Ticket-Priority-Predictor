@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Mail, Lock, Eye, EyeOff, User, Chrome, Github, Check, X } from 'lucide-react';
@@ -67,7 +67,7 @@ export default function SignUp() {
         onSuccess: (res) => {
             const token = res.data.data.token;
             setAuthToken(token, true);
-            toast.success('Account created — welcome!');
+            toast.success('Account created â€” welcome!');
             queryClient.invalidateQueries({ queryKey: ['me'] });
             navigate('/dashboard');
         },
@@ -91,7 +91,7 @@ export default function SignUp() {
     };
 
     const handleSocialSignUp = (provider) => {
-        toast(`${provider} sign-up is coming soon!`, { icon: 'ℹ️' });
+        toast(`${provider} sign-up is coming soon!`, { icon: 'â„¹ï¸' });
     };
 
     return (
@@ -106,7 +106,7 @@ export default function SignUp() {
                 <div className="w-full max-w-md">
                     
                     <div className="flex items-center space-x-2 mb-8">
-                        <div className="w-10 h-10 bg-gradient-primary rounded-lg flex items-center justify-center">
+                        <div className="w-10 h-10 bg-indigo-600 rounded-lg flex items-center justify-center">
                             <span className="text-white font-bold text-lg">TP</span>
                         </div>
                         <span className="font-bold text-2xl text-gray-900 dark:text-white">
@@ -358,10 +358,10 @@ export default function SignUp() {
 
                     <div className="space-y-4 w-full max-w-md">
                         {[
-                            '✓ 14-day free trial, no credit card required',
-                            '✓ AI-powered smart routing and prioritization',
-                            '✓ Real-time collaboration with your team',
-                            '✓ Advanced analytics and reporting',
+                            'âœ“ 14-day free trial, no credit card required',
+                            'âœ“ AI-powered smart routing and prioritization',
+                            'âœ“ Real-time collaboration with your team',
+                            'âœ“ Advanced analytics and reporting',
                         ].map((feature, index) => (
                             <motion.div
                                 key={index}

@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+﻿import { useState, useMemo } from 'react';
 import { X, ChevronLeft, ChevronRight, Check, Users, Settings2, Eye, Palette } from 'lucide-react';
 import { AnimatePresence } from 'framer-motion';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -113,7 +113,7 @@ export default function CreateTeamModal({ isOpen, onClose }) {
                 initial={{ opacity: 0, scale: 0.95, y: 20 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95, y: 20 }}
-                className="relative bg-white dark:bg-dark-surface rounded-2xl shadow-strong w-full max-w-lg mx-4 max-h-[85vh] flex flex-col"
+                className="relative bg-white dark:bg-dark-surface rounded-2xl  w-full max-w-lg mx-4 max-h-[85vh] flex flex-col"
             >
                 {/* Header */}
                 <div className="flex items-center justify-between p-5 border-b border-gray-200 dark:border-dark-border">
@@ -200,7 +200,7 @@ export default function CreateTeamModal({ isOpen, onClose }) {
                                                     <button key={m.id} onClick={() => toggleMember(m.id)}
                                                         className={cn('w-full flex items-center space-x-3 p-3 rounded-xl border transition-all text-left',
                                                             selected ? 'border-primary-400 bg-primary-50 dark:bg-primary-900/20 dark:border-primary-600' : 'border-gray-200 dark:border-dark-border hover:border-gray-300')}>
-                                                        <div className="w-10 h-10 bg-gradient-primary rounded-full flex items-center justify-center text-white text-sm font-bold flex-shrink-0">
+                                                        <div className="w-10 h-10 bg-indigo-600 rounded-full flex items-center justify-center text-white text-sm font-bold flex-shrink-0">
                                                             {m.avatar}
                                                         </div>
                                                         <div className="flex-1 min-w-0">

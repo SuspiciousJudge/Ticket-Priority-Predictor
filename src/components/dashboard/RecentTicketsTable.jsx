@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Eye, Edit, Trash2 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
@@ -115,7 +115,7 @@ export default function RecentTicketsTable() {
                                 <td className="py-3 px-4">
                                     {ticket.assignee ? (
                                         <div className="flex items-center space-x-2">
-                                            <div className="w-8 h-8 bg-gradient-primary rounded-full flex items-center justify-center text-white text-xs font-semibold">
+                                            <div className="w-8 h-8 bg-indigo-600 rounded-full flex items-center justify-center text-white text-xs font-semibold">
                                                 {(ticket.assignee.name || 'U').substring(0, 2).toUpperCase()}
                                             </div>
                                             <span className="text-sm text-gray-900 dark:text-white">

@@ -5,19 +5,19 @@ export function cn(...inputs) {
 }
 export function getPriorityColor(priority) {
     const colors = {
-        critical: 'text-danger-600 bg-danger-50 border-danger-200',
-        high: 'text-orange-600 bg-orange-50 border-orange-200',
-        medium: 'text-warning-600 bg-warning-50 border-warning-200',
-        low: 'text-success-600 bg-success-50 border-success-200',
+        critical: 'text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800',
+        high:     'text-orange-700 dark:text-orange-400 bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-800',
+        medium:   'text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800',
+        low:      'text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800',
     };
-    return colors[priority?.toLowerCase()] || colors.low;
+    return colors[priority?.toLowerCase()] || 'text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700';
 }
 export function getStatusColor(status) {
     const colors = {
-        open: 'text-primary-600 bg-primary-50 border-primary-200',
-        'in progress': 'text-secondary-600 bg-secondary-50 border-secondary-200',
-        resolved: 'text-success-600 bg-success-50 border-success-200',
-        closed: 'text-gray-600 bg-gray-50 border-gray-200',
+        open:        'text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/20 border-indigo-200 dark:border-indigo-800',
+        'in progress':'text-sky-700 dark:text-sky-400 bg-sky-50 dark:bg-sky-900/20 border-sky-200 dark:border-sky-800',
+        resolved:    'text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800',
+        closed:      'text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700',
     };
     return colors[status?.toLowerCase()] || colors.open;
 }

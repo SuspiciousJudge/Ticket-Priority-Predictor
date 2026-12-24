@@ -8,6 +8,10 @@ const { getModelHealth, getModelMetrics } = require('../utils/mlPredict');
 const { runRetrain } = require('../utils/retrain');
 const { explainPrediction } = require('../utils/mlPredict');
 const { aiLimiter } = require('../middleware/rateLimiters');
+const { getBreaker, getAllBreakerStatuses } = require('../utils/circuitBreaker');
+
+// Circuit breaker for the external Gemini AI service
+const geminiBreaker = getBreaker('gemini-ai', { threshold: 5, cooldownMs: 30_000 });
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 const AIConversation = require('../models/AIConversation');
@@ -131,7 +135,7 @@ router.post('/chat', auth, aiLimiter, async (req, res, next) => {
     const s = stats[0] || {};
     const statsContext = `\nCurrent system stats: ${s.total || 0} total tickets, ${s.open || 0} open, ${s.inProgress || 0} in progress, ${s.resolved || 0} resolved, ${s.critical || 0} critical, ${s.high || 0} high priority.`;
 
-    const systemPrompt = `You are TicketPro AI Assistant — a helpful, concise IT service management assistant built into the TicketPro dashboard.
+    const systemPrompt = `You are TicketIQ Assistant — a helpful, concise IT service management assistant built into the TicketIQ dashboard.
 
 Your capabilities:
 - Answer questions about the user's tickets (status, priority, assignments)
@@ -220,16 +224,32 @@ router.post('/suggest-priority', auth, aiLimiter, async (req, res, next) => {
 Title: ${title}
 Description: ${description || 'No description provided'}`;
 
-    const result = await model.generateContent(prompt);
-    const text = result.response.text().trim();
+    const fallback = () => {
+      const { predictPriority } = require('../utils/mlPredict');
+      return predictPriority(title, description || '', '');
+    };
 
-    try {
-      const parsed = JSON.parse(text.replace(/```json\n?|\n?```/g, '').trim());
-      res.json({ success: true, data: parsed });
-    } catch {
-      res.json({ success: true, data: { priority: 'Medium', confidence: 50, reasoning: 'Could not parse AI response' } });
+    const rawResult = await geminiBreaker.call(
+      () => model.generateContent(prompt).then((r) => ({ _raw: r.response.text().trim() })),
+      fallback,
+    );
+
+    // If we got a raw Gemini response, parse it; otherwise it's already the fallback shape
+    if (rawResult?._raw) {
+      try {
+        const parsed = JSON.parse(rawResult._raw.replace(/```json\n?|\n?```/g, '').trim());
+        return res.json({ success: true, data: parsed, source: 'ai' });
+      } catch {
+        return res.json({ success: true, data: { priority: 'Medium', confidence: 50, reasoning: 'Could not parse AI response' }, source: 'ai' });
+      }
     }
+    return res.json({ success: true, data: rawResult, source: 'fallback', circuitOpen: geminiBreaker.isOpen });
   } catch (err) { next(err); }
+});
+
+// GET /api/ai/circuit-status — exposes breaker state for ops/health dashboards
+router.get('/circuit-status', auth, authorize('admin', 'manager'), (req, res) => {
+  res.json({ success: true, data: getAllBreakerStatuses() });
 });
 
 // POST /api/ai/draft-reply
