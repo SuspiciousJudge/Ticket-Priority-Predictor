@@ -60,6 +60,8 @@ app.use(helmet({
     directives: {
       defaultSrc: ["'none'"],
       frameAncestors: ["'none'"],
+      baseUri: ["'none'"],
+      formAction: ["'none'"],
     },
   },
   crossOriginResourcePolicy: { policy: 'cross-origin' },
@@ -67,6 +69,7 @@ app.use(helmet({
 
 app.use((req, res, next) => {
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader('Cache-Control', 'no-store');
   next();
 });
 
@@ -141,6 +144,11 @@ app.use('/api/metrics', metricsRoutes);
 app.use('/api/webhooks/git', gitWebhookRoutes);
 app.use('/api/pings', pingsRoutes);
 app.use('/api/peer-review', peerReviewRoutes);
+
+app.use((req, res) => {
+  res.status(404).json({ success: false, message: 'Not found' });
+});
+
 app.use(errorHandler);
 
 module.exports = { app, allowedOrigins, corsOptions };
