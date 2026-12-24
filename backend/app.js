@@ -55,9 +55,20 @@ if (process.env.TRUST_PROXY === 'true') {
 
 app.use(helmet({
   hsts: process.env.NODE_ENV === 'production',
-  contentSecurityPolicy: false,
+  contentSecurityPolicy: {
+    useDefaults: false,
+    directives: {
+      defaultSrc: ["'none'"],
+      frameAncestors: ["'none'"],
+    },
+  },
   crossOriginResourcePolicy: { policy: 'cross-origin' },
 }));
+
+app.use((req, res, next) => {
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  next();
+});
 
 function isAllowedOrigin(origin) {
   if (!origin) return true;
